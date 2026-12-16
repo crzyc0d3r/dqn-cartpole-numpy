@@ -1,4 +1,4 @@
-# dqn-cartpole-numpy
+# A deep Q-network for CartPole in NumPy
 
 A from-scratch Deep Q-Network (DQN) built entirely with NumPy — no PyTorch,
 no Gym, no GPU. It trains on a self-contained CartPole environment and
@@ -40,16 +40,7 @@ formulation used by [Gymnasium's CartPole-v1](https://github.com/Farama-Foundati
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    ENV[CartPole env] -- "s, r, done" --> AGENT[DeepQAgent]
-    AGENT -- "action (eps-greedy)" --> ENV
-    AGENT -- "transition (s,a,r,s')" --> BUF[Replay buffer]
-    BUF -- "random minibatch" --> ONLINE[Online Q-network]
-    TARGET[Target Q-network] -- "max_a Q(s',a) for TD targets" --> ONLINE
-    ONLINE -- "copy weights every N steps" --> TARGET
-    ONLINE -- "Q-values" --> AGENT
-```
+![A deep Q-network for CartPole in NumPy · Architecture and data flow](docs/architecture.svg)
 
 The naive agent short-circuits this diagram: it skips the buffer (trains on
 the latest transition only) and reads bootstrap targets from the online

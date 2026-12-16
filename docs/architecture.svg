@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="485" height="749" viewBox="0 0 485 749" role="img" aria-labelledby="title description">
+  <title id="title">A deep Q-network for CartPole in NumPy · Architecture and data flow</title>
+  <desc id="description">CartPole env → DeepQAgent (s, r, done). DeepQAgent → CartPole env (action (eps-greedy)). DeepQAgent → Replay buffer (transition (s,a,r,s')). Replay buffer → Online Q-network (random minibatch). Target Q-network → Online Q-network (max_a Q(s',a) for TD targets). Online Q-network → Target Q-network (copy weights every N steps). Online Q-network → DeepQAgent (Q-values).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-stack" class="glyph"><path d="M3 14 24 4l21 10-21 10ZM3 24l21 10 21-10M3 34l21 10 21-10"/></g>
+  </defs>
+  <rect x="1" y="1" width="483" height="747" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M139.92,68.39 C133.27,75.05 127.42,82.62 123.5,90.99 116.35,106.29 116.35,113.69 123.5,128.99 125.46,133.18 127.9,137.17 130.69,140.94" class="edge-bg"/><path d="M139.92,68.39 C133.27,75.05 127.42,82.62 123.5,90.99 116.35,106.29 116.35,113.69 123.5,128.99 125.46,133.18 127.9,137.17 130.69,140.94" class="edge"/><polygon class="arrow" points="133.32,138.48 137.34,148.62 127.87,143.2"/></g>
+    <g class="gray"><path d="M216.29,151.56 C220.5,144.46 224.22,136.76 226.5,128.99 231.26,112.79 231.26,107.2 226.5,90.99 225.5,87.6 224.23,84.21 222.76,80.88" class="edge-bg"/><path d="M216.29,151.56 C220.5,144.46 224.22,136.76 226.5,128.99 231.26,112.79 231.26,107.2 226.5,90.99 225.5,87.6 224.23,84.21 222.76,80.88" class="edge"/><polygon class="arrow" points="219.65,82.72 218.1,71.92 226.05,79.4"/></g>
+    <g class="gray"><path d="M119.33,220.38 C111.48,226.82 104.53,234.32 99.5,242.99 91.47,256.83 89.15,273.85 89.35,289.59" class="edge-bg"/><path d="M119.33,220.38 C111.48,226.82 104.53,234.32 99.5,242.99 91.47,256.83 89.15,273.85 89.35,289.59" class="edge"/><polygon class="arrow" points="92.93,289.13 89.92,299.62 85.73,289.54"/></g>
+    <g class="gray"><path d="M86.66,372.41 C83.05,391.38 82.05,414.88 92.5,432.99 95.27,437.78 98.61,442.19 102.38,446.26" class="edge-bg"/><path d="M86.66,372.41 C83.05,391.38 82.05,414.88 92.5,432.99 95.27,437.78 98.61,442.19 102.38,446.26" class="edge"/><polygon class="arrow" points="104.53,443.34 109.63,452.98 99.63,448.62"/></g>
+    <g class="gray"><path d="M246.75,628.76 C253.9,622.15 260.2,614.55 264.5,605.98 276.25,582.54 276.25,570.42 264.5,546.98 262.29,542.56 259.54,538.4 256.42,534.5" class="edge-bg"/><path d="M246.75,628.76 C253.9,622.15 260.2,614.55 264.5,605.98 276.25,582.54 276.25,570.42 264.5,546.98 262.29,542.56 259.54,538.4 256.42,534.5" class="edge"/><polygon class="arrow" points="253.86,537.05 249.45,527.08 259.12,532.12"/></g>
+    <g class="gray"><path d="M100.3,524.45 C92.1,530.76 84.88,538.21 79.5,546.98 65.8,569.34 65.8,583.63 79.5,605.98 82.44,610.78 85.94,615.18 89.84,619.22" class="edge-bg"/><path d="M100.3,524.45 C92.1,530.76 84.88,538.21 79.5,546.98 65.8,569.34 65.8,583.63 79.5,605.98 82.44,610.78 85.94,615.18 89.84,619.22" class="edge"/><polygon class="arrow" points="92.06,616.37 97.36,625.9 87.27,621.75"/></g>
+    <g class="gray"><path d="M249.38,455.75 C256.67,449.17 263.09,441.59 267.5,432.99 306.05,357.86 305.82,318.24 267.5,242.99 265.26,238.58 262.49,234.44 259.35,230.57" class="edge-bg"/><path d="M249.38,455.75 C256.67,449.17 263.09,441.59 267.5,432.99 306.05,357.86 305.82,318.24 267.5,242.99 265.26,238.58 262.49,234.44 259.35,230.57" class="edge"/><polygon class="arrow" points="256.82,233.14 252.34,223.19 262.05,228.18"/></g>
+    <g class="blue"><rect class="node" x="97.5" y="-0.01" width="186" height="68" rx="14"/><circle class="well" cx="128.5" cy="33.99" r="20"/><use xlink:href="#i-stack" transform="translate(115.3,20.79) scale(.55)"/><text x="211.5" y="39.99" class="main">CartPole env</text></g>
+    <g class="violet"><rect class="node" x="96" y="151.99" width="189" height="68" rx="14"/><circle class="well" cx="127" cy="185.99" r="20"/><use xlink:href="#i-chip" transform="translate(113.8,172.79) scale(.55)"/><text x="211.5" y="191.99" class="main">DeepQAgent</text></g>
+    <g class="violet"><rect class="node" x="0" y="303.99" width="193" height="68" rx="14"/><circle class="well" cx="31" cy="337.99" r="20"/><use xlink:href="#i-loop" transform="translate(17.8,324.79) scale(.55)"/><text x="117.5" y="343.99" class="main">Replay buffer</text></g>
+    <g class="blue"><rect class="node" x="73.5" y="455.98" width="232" height="68" rx="14"/><circle class="well" cx="104.5" cy="489.98" r="20"/><use xlink:href="#i-graph" transform="translate(91.3,476.78) scale(.55)"/><text x="210.5" y="495.98" class="main">Online Q-network</text></g>
+    <g class="blue"><rect class="node" x="74" y="628.98" width="231" height="68" rx="14"/><circle class="well" cx="105" cy="662.98" r="20"/><use xlink:href="#i-graph" transform="translate(91.8,649.78) scale(.55)"/><text x="210.5" y="668.98" class="main">Target Q-network</text></g>
+    <g class="gray"><rect class="pill" x="127.5" y="94.99" width="93" height="30" rx="10"/><text x="174" y="115.59" class="badge">s, r, done</text></g>
+    <g class="gray"><rect class="pill" x="234.07" y="94.99" width="173" height="30" rx="10"/><text x="320.57" y="115.59" class="badge">action (eps-greedy)</text></g>
+    <g class="gray"><rect class="pill" x="103.5" y="246.99" width="158" height="30" rx="10"/><text x="182.5" y="267.59" class="badge">transition (s,a,r,s')</text></g>
+    <g class="gray"><rect class="pill" x="96.5" y="398.99" width="165" height="30" rx="10"/><text x="179" y="419.59" class="badge">random minibatch</text></g>
+    <g class="gray"><rect class="pill" x="277.32" y="550.98" width="151" height="51" rx="10"/><text x="352.82" y="571.58" class="badge">max_a Q(s',a) for</text><text x="352.82" y="592.58" class="badge">TD targets</text></g>
+    <g class="gray"><rect class="pill" x="83.5" y="550.98" width="171" height="51" rx="10"/><text x="169" y="571.58" class="badge">copy weights every</text><text x="169" y="592.58" class="badge">N steps</text></g>
+    <g class="gray"><rect class="pill" x="300.33" y="322.99" width="90" height="30" rx="10"/><text x="345.33" y="343.59" class="badge">Q-values</text></g>
+  </g>
+</svg>
